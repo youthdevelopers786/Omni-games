@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OMNI GAMES | Play Beyond Limits</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta name="theme-color" content="#09090f" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">yd</div>
+        <span>OMNI <small>GAMES</small></span>
+      </div>
+
+      <p class="side-heading">DISCOVER</p>
+      <button class="nav-item active" data-category="all">⌂ &nbsp; Home</button>
+      <button class="nav-item" data-category="coming">
+        ✧ &nbsp; Coming soon
+      </button>
+      <button class="nav-item" data-category="new">
+        ◷ &nbsp; New releases
+      </button>
+
+      <p class="side-heading">CATEGORIES</p>
+      <button class="nav-item" data-category="action">⚔ &nbsp; Action</button>
+      <button class="nav-item" data-category="arcade">◉ &nbsp; Arcade</button>
+      <button class="nav-item" data-category="puzzle">▦ &nbsp; Puzzle</button>
+      <button class="nav-item" data-category="strategy">
+        ♟ &nbsp; Strategy
+      </button>
+
+      <div class="sidebar-bottom">
+        <div class="promo">
+          <span>✧</span>
+          <strong>Your next favorite game is waiting.</strong>
+          <small>Discover something new.</small>
+        </div>
+        <p class="copyright">© 2026 Omni Games By youth developers</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn">☰</button>
+
+        <div class="breadcrumb">
+          Explore <span>/</span> <strong id="sectionName">Discover</strong>
+        </div>
+
+        <div class="top-actions">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="⌕  Search games..."
+          />
+          <div id="authArea">
+            <button class="login-btn" id="loginBtn">
+              <span class="google-icon">G</span> Sign in
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-content">
+          <div class="eyebrow">● THE ARCADE IS OPEN</div>
+          <h1>PLAY BEYOND<br /><span>LIMITS.</span></h1>
+          <p>
+            Instant games. Endless possibilities.<br />
+            Find your next obsession and play.
+          </p>
+          <button class="primary-btn" id="exploreBtn">
+            Explore games <span>↗</span>
+          </button>
+        </div>
+
+        <div class="hero-art">
+          <div class="hero-circle"></div>
+          <div class="hero-symbol">O<span>✧</span></div>
+          <div class="floating-label">PLAYER 01</div>
+        </div>
+      </section>
+
+      <section class="games-section" id="gamesSection">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PICK YOUR PLAY</p>
+            <h2 id="gamesHeading">Featured games</h2>
+          </div>
+          <span class="game-count" id="gameCount">07 GAMES</span>
+        </div>
+
+        <div class="filters">
+          <button class="filter active" data-category="all">All games</button>
+          <button class="filter" data-category="action">Action</button>
+          <button class="filter" data-category="arcade">Arcade</button>
+          <button class="filter" data-category="puzzle">Puzzle</button>
+          <button class="filter" data-category="strategy">Strategy</button>
+        </div>
+
+        <div class="games-grid" id="gamesGrid"></div>
+
+        <div class="empty-state hidden" id="emptyState">
+          <h2>No games found!</h2>
+          <p>Try searching for something else.</p>
+        </div>
+      </section>
+
+      <footer>
+        <span>OMNI GAMES</span>
+        <span>MADE FOR THE LOVE OF PLAY ✦</span>
+      </footer>
+    </main>
+
+    <!-- Game information popup -->
+    <div class="modal hidden" id="gameModal">
+      <div class="modal-box">
+        <button class="close-btn" id="closeModal">×</button>
+        <div class="modal-art" id="modalArt">✦</div>
+        <div class="modal-content">
+          <p class="eyebrow" id="modalCategory">ARCADE</p>
+          <h2 id="modalTitle">Game title</h2>
+          <p id="modalDescription">Game description</p>
+          <button class="primary-btn" id="playBtn">Play game ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+
+    <script type="module" src="script.js"></script>
+    <script type="module" src="chess-launcher.js"></script>
+  </body>
+</html>

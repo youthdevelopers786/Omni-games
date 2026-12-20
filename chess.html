@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <title>OMNI Chess</title>
+    <link rel="icon" type="image/svg+xml" href="chess-favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="chess.css" />
+  </head>
+
+  <body>
+    <header class="top">
+      <a class="brand" href="index.html">
+        ♟ <span>OMNI <small>GAMES</small></span>
+      </a>
+
+      <div class="top-status">
+        <span id="modeLabel">CHESS</span>
+        <span id="playerLabel">LOCAL GAME</span>
+      </div>
+      <button id="menuBtn" class="menu-button" type="button" aria-haspopup="dialog" aria-controls="gameMenu">☰ Menu</button>
+    </header>
+
+    <main class="layout">
+      <section class="play-area">
+        <div class="player">
+          <span class="avatar">♟</span>
+
+          <div>
+            <b id="topName">Black</b>
+            <small id="topStatus">Waiting for White</small>
+          </div>
+
+          <strong id="topClock" title="Chess clocks are under development">NO CLOCK</strong>
+        </div>
+
+        <div class="board-wrap">
+          <div id="board" class="board" aria-label="Chess board"></div>
+          <div id="onlineComingSoon" class="online-coming-soon" hidden>
+            <span class="coming-icon">♟</span>
+            <p class="eyebrow">OMNI CHESS ONLINE</p>
+            <h2>Under Development</h2>
+            <p>Cross-device multiplayer, live invitations and random matchmaking are not available yet.</p>
+            <span class="coming-label">COMING SOON</span>
+          </div>
+        </div>
+
+        <div class="player">
+          <span class="avatar white">♙</span>
+
+          <div>
+            <b id="bottomName">White</b>
+            <small id="bottomStatus">Your turn</small>
+          </div>
+
+          <strong id="bottomClock" title="Chess clocks are under development">NO CLOCK</strong>
+        </div>
+
+        <div class="controls">
+          <button id="undoBtn">↶ Undo</button>
+          <button id="flipBtn">⇅ Flip board</button>
+          <button id="newBtn" class="accent">New game</button>
+        </div>
+
+        <p id="gameMessage" class="message">White to move.</p>
+      </section>
+
+      <aside class="side">
+        <div class="side-card">
+          <div class="eyebrow">GAME ROOM</div>
+
+          <h1>Chess Arena</h1>
+
+          <p id="roomDescription">A quiet place for a great game.</p>
+
+          <div class="room-code" id="roomCode">LOCAL MATCH</div>
+        </div>
+
+        <div class="side-card online-card">
+          <div class="coming-label">COMING SOON</div>
+          <h2>Online multiplayer</h2>
+          <button class="wide" id="inviteBtn" disabled>＋ Invite players · Under development</button>
+          <button class="wide" id="randomBtn" disabled>⇄ Random matchmaking · Under development</button>
+          <p class="hint">Friend lists, player discovery and cross-device matches are being developed. These buttons are not active yet.</p>
+        </div>
+
+        <div class="side-card">
+          <h2>Move history</h2>
+
+          <ol id="history" class="history">
+            <li>Moves will appear here.</li>
+          </ol>
+        </div>
+      </aside>
+    </main>
+
+    <div id="inviteModal" class="overlay" hidden>
+      <section class="dialog">
+        <button class="x" id="closeInvite">×</button>
+
+        <h2>Invite players</h2>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="friends">Friend list</button>
+
+          <button class="tab" data-tab="discover">Add a new player</button>
+        </div>
+
+        <div id="friendsPanel">
+          <p class="muted">
+            Your accepted friends will appear here when friend accounts are
+            connected.
+          </p>
+
+          <div class="empty">No connected friends yet.</div>
+        </div>
+
+        <div id="discoverPanel" hidden>
+          <p class="muted">
+            Online players will appear here when presence and matchmaking are
+            connected.
+          </p>
+
+          <div class="empty">Player discovery is not connected yet.</div>
+        </div>
+      </section>
+    </div>
+
+    <div id="notice" class="notice" hidden></div>
+
+    <div id="gameMenu" class="overlay menu-overlay" hidden>
+      <section class="dialog menu-dialog" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+        <button class="x" id="closeMenuBtn" aria-label="Close menu">×</button>
+        <p class="eyebrow">OMNI CHESS</p>
+        <h2 id="menuTitle">Game menu</h2>
+        <button class="menu-action accent" id="menuRestartBtn">↻ Restart game</button>
+        <button class="menu-action" id="menuSettingsBtn">⚙ Settings</button>
+        <button class="menu-action" id="menuMainBtn">⌂ Main menu</button>
+      </section>
+    </div>
+
+    <div id="settingsModal" class="overlay menu-overlay" hidden>
+      <section class="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <button class="x" id="closeSettingsBtn" aria-label="Close settings">×</button>
+        <p class="eyebrow">PREFERENCES</p>
+        <h2 id="settingsTitle">Game settings</h2>
+        <label class="setting-row" for="animationsToggle">
+          <span><strong>Piece animations</strong><small>Animate pieces when they move.</small></span>
+          <input id="animationsToggle" type="checkbox" checked />
+        </label>
+        <button class="menu-action" id="flipFromSettingsBtn">⇅ Flip board orientation</button>
+        <div class="setting-row setting-disabled">
+          <span><strong>Sound effects</strong><small>Audio settings are under development.</small></span>
+          <span class="coming-label">COMING SOON</span>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="chess.js"></script>
+  </body>
+</html>
