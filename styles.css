@@ -700,3 +700,172 @@ footer .footer-copy {
   footer .footer-copy { align-items: center; }
   .footer-pages { justify-content: center; }
 }
+
+/* OMNI account and collapsible sidebar additions */
+.sidebar{transition:width .25s ease,transform .25s ease;position:fixed;inset:0 auto 0 0;height:100vh}.sidebar-toggle{position:absolute;right:-13px;top:30px;z-index:5;width:26px;height:26px;border:1px solid #393448;border-radius:50%;background:#201d2b;color:#fff;cursor:pointer;font-size:20px;line-height:20px}.sidebar-collapsed .sidebar{width:78px;min-width:78px}.sidebar-collapsed .sidebar .brand>span,.sidebar-collapsed .side-heading,.sidebar-collapsed .nav-item:not([data-category="all"]),.sidebar-collapsed .nav-item{font-size:0}.sidebar-collapsed .sidebar .brand{justify-content:center}.sidebar-collapsed .sidebar .brand-logo{margin:0}.sidebar-collapsed .sidebar .nav-item{display:flex;justify-content:center;align-items:center;padding:14px 0;font-size:20px}.sidebar-collapsed .sidebar .nav-icon{font-size:20px}.sidebar-collapsed .main{margin-left:78px}.sidebar-collapsed .sidebar .promo,.sidebar-collapsed .sidebar .copyright{display:none}.sidebar-collapsed .sidebar-toggle{right:-13px;transform:rotate(180deg)}.auth-actions{display:flex;align-items:center;gap:9px}.register-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;background:linear-gradient(100deg,#7764ff,#a15bdb);color:#fff;text-decoration:none;font-weight:700;font-size:13px}.user-menu{display:flex;align-items:center;gap:10px}.profile-trigger{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;cursor:pointer;font:inherit}.profile-trigger img,.profile-trigger .avatar-fallback{width:34px;height:34px;border-radius:50%;object-fit:cover}.signout-btn{background:#201d2b;border:1px solid #393448;color:#eee;border-radius:8px;padding:8px 10px;cursor:pointer}.profile-summary{display:flex;align-items:center;gap:16px;margin:20px 0}.profile-large-avatar{width:82px;height:82px;border-radius:24px}.profile-actions{display:grid;gap:10px;margin-top:20px}.danger-btn{color:#ff9ba8}.@media(max-width:700px){.sidebar-toggle{display:none}.sidebar-collapsed .sidebar{width:260px;min-width:260px}.sidebar-collapsed .sidebar .brand>span,.sidebar-collapsed .side-heading,.sidebar-collapsed .sidebar .nav-label,.sidebar-collapsed .sidebar .promo,.sidebar-collapsed .sidebar .copyright{display:initial;font-size:inherit}.sidebar-collapsed .main{margin-left:0}.auth-actions{gap:5px}.register-btn,.login-btn{padding:9px 10px;font-size:12px}}
+
+.sidebar .nav-item{display:flex;align-items:center;gap:13px;width:100%}.sidebar .nav-icon{display:inline-flex;width:18px;justify-content:center;font-size:17px}.sidebar-collapsed .sidebar .nav-item{gap:0}
+
+
+/* OMNI GAMES UI polish: icon-only collapsed sidebar and styled auth links */
+@media (min-width: 701px) {
+  .sidebar-collapsed .sidebar { width: 82px; min-width: 82px; padding-left: 12px; padding-right: 12px; }
+  .sidebar-collapsed .sidebar .brand { justify-content: center; margin-bottom: 48px; }
+  .sidebar-collapsed .sidebar .brand > span,
+  .sidebar-collapsed .sidebar .side-heading,
+  .sidebar-collapsed .sidebar .nav-label,
+  .sidebar-collapsed .sidebar .promo,
+  .sidebar-collapsed .sidebar .copyright { display: none !important; }
+  .sidebar-collapsed .sidebar .nav-item {
+    width: 100%; min-height: 48px; padding: 12px 0; margin: 0 0 7px;
+    justify-content: center; gap: 0; font-size: 20px; text-align: center;
+  }
+  .sidebar-collapsed .sidebar .nav-icon { width: auto; font-size: 20px; }
+  .sidebar-collapsed .main { margin-left: 82px; }
+}
+
+.top-actions .auth-actions a.login-btn,
+.top-actions .auth-actions a.register-btn {
+  min-height: 40px; padding: 0 17px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700;
+  line-height: 1; letter-spacing: .15px; text-decoration: none !important;
+  white-space: nowrap; transition: background .18s ease, border-color .18s ease,
+    color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.top-actions .auth-actions a.login-btn {
+  color: #e8e2f5 !important; background: #171521;
+  border: 1px solid #403653; box-shadow: inset 0 1px 0 #ffffff08;
+}
+.top-actions .auth-actions a.login-btn:hover {
+  color: #fff !important; background: #211b30; border-color: #9270d7;
+  transform: translateY(-1px);
+}
+.top-actions .auth-actions a.register-btn {
+  color: #fff !important; background: linear-gradient(110deg, #815cf2, #a35de0);
+  border: 1px solid #a47bff; box-shadow: 0 5px 18px #8d60ed35;
+}
+.top-actions .auth-actions a.register-btn:hover {
+  filter: brightness(1.1); transform: translateY(-1px);
+  box-shadow: 0 7px 22px #8d60ed55;
+}
+@media (max-width: 700px) {
+  .top-actions .auth-actions a.login-btn,
+  .top-actions .auth-actions a.register-btn { min-height: 36px; padding: 0 11px; font-size: 11px; }
+}
+
+
+/* FINAL OMNI GAMES navigation and authentication visual corrections */
+@media (min-width: 701px) {
+  body.sidebar-collapsed #sidebar {
+    width: 82px !important;
+    min-width: 82px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    overflow-x: hidden;
+  }
+  body.sidebar-collapsed #sidebar .brand > span,
+  body.sidebar-collapsed #sidebar .side-heading,
+  body.sidebar-collapsed #sidebar .nav-label,
+  body.sidebar-collapsed #sidebar .promo,
+  body.sidebar-collapsed #sidebar .copyright {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+  body.sidebar-collapsed #sidebar .brand {
+    justify-content: center !important;
+    margin-bottom: 48px !important;
+  }
+  body.sidebar-collapsed #sidebar .nav-item {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    padding: 12px 0 !important;
+    margin: 0 0 7px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0 !important;
+    text-align: center !important;
+    font-size: 0 !important;
+    white-space: nowrap !important;
+  }
+  body.sidebar-collapsed #sidebar .nav-icon {
+    display: inline-flex !important;
+    width: auto !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+  }
+  body.sidebar-collapsed .main { margin-left: 82px !important; }
+  body.sidebar-collapsed #sidebar .sidebar-toggle { right: -13px; }
+}
+
+/* Keep authentication links looking like deliberate buttons, never browser-default links. */
+#authArea.auth-actions > a,
+.top-actions #authArea.auth-actions > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  padding: 0 17px !important;
+  border-radius: 10px !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: .15px !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: all .18s ease !important;
+}
+#authArea.auth-actions > a.login-btn {
+  color: #eee9fa !important;
+  background: #191722 !important;
+  border: 1px solid #514365 !important;
+  box-shadow: inset 0 1px 0 #ffffff08 !important;
+}
+#authArea.auth-actions > a.login-btn:hover {
+  color: #fff !important;
+  background: #292137 !important;
+  border-color: #a17be9 !important;
+  transform: translateY(-1px);
+}
+#authArea.auth-actions > a.register-btn {
+  color: #fff !important;
+  background: linear-gradient(110deg, #805cf2, #a35de0) !important;
+  border: 1px solid #a47bff !important;
+  box-shadow: 0 5px 18px #8d60ed35 !important;
+}
+#authArea.auth-actions > a.register-btn:hover {
+  color: #fff !important;
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 7px 22px #8d60ed55 !important;
+}
+@media (max-width: 700px) {
+  #authArea.auth-actions > a { min-height: 36px !important; padding: 0 11px !important; font-size: 11px !important; }
+}
+
+/* Sidebar profile shortcut and separated collapse control */
+.sidebar-top{position:relative;display:flex;align-items:center;justify-content:flex-start;min-height:48px;margin:0 0 42px}
+.sidebar-profile-button{position:relative;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #493765;border-radius:12px;background:linear-gradient(145deg,#211a32,#15121f);color:#c9adff;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.sidebar-profile-button:hover{border-color:#a17be9;background:#2a2040;transform:translateY(-1px)}
+.sidebar-profile-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-profile-avatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px}
+.sidebar-profile-button.has-avatar .sidebar-profile-icon{display:none}
+.sidebar-toggle{position:absolute;top:6px;right:0;width:27px;height:27px;display:grid;place-items:center;border:1px solid #393448;border-radius:50%;background:#201d2b;color:#fff;cursor:pointer;font-size:19px;line-height:1;z-index:6}
+.sidebar .nav-link{display:flex;align-items:center;gap:13px;text-decoration:none}
+.sidebar .nav-link:hover{color:#d7c7ff}
+.sidebar-collapsed .sidebar-top{justify-content:center;margin-bottom:44px}
+.sidebar-collapsed .sidebar-profile-button{width:38px;height:38px}
+.sidebar-collapsed .sidebar-toggle{top:49px;right:calc(50% - 13px)}
+.sidebar-collapsed .sidebar .nav-link{justify-content:center;gap:0}
+.sidebar-collapsed .sidebar .nav-link .nav-label{display:none!important}
+@media(max-width:760px){
+  .sidebar-top{margin-bottom:35px}
+  .sidebar-toggle{display:grid}
+  .sidebar-collapsed .sidebar-top{justify-content:flex-start}
+  .sidebar-collapsed .sidebar-toggle{top:6px;right:0}
+}

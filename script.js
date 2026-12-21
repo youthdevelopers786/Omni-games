@@ -1,9 +1,10 @@
 import {
   auth,
-  signInWithGoogle,
   signOutUser,
+  db,
   onAuthStateChanged,
 } from './firebase-auth.js';
+import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 // DEMO GAME LIBRARY
 // Add your real game URLs when your games are ready.
@@ -333,83 +334,75 @@ function showToast(message) {
   }, 3000);
 }
 
-// Google authentication
-
-document.getElementById('loginBtn').addEventListener('click', async () => {
-  try {
-    await signInWithGoogle();
-  } catch (error) {
-    console.error('Google login error:', error);
-
-    if (error.code === 'auth/unauthorized-domain') {
-      showToast('Add your StackBlitz domain to Firebase.');
-    } else if (error.code === 'auth/popup-closed-by-user') {
-      showToast('Login window was closed.');
-    } else {
-      showToast(error.message || 'Login failed.');
-    }
-  }
-});
-
 // Display player profile or login button
 
-function renderAuth(user) {
+async function renderAuth(user) {
   const area = document.getElementById('authArea');
+  if (!user) { area.innerHTML = '<a class="login-btn" href="signin.html">Sign in</a><a class="register-btn" href="signin.html?mode=login">Log in</a>'; return; }
+  let profile = {};
+  try { const snap = await getDoc(doc(db, 'users', user.uid)); if (snap.exists()) profile = snap.data(); } catch (error) { console.warn('Profile lookup unavailable:', error); }
+  const display = profile.displayName || user.displayName || (user.isAnonymous ? 'Guest player' : 'Player');
+  const avatar = profile.avatar ? `avatars/${escapeHTML(profile.avatar)}.svg` : null;
+  const photo = avatar ? `<img src="${avatar}" alt="Player avatar">` : (user.photoURL ? `<img src="${escapeHTML(user.photoURL)}" alt="Player avatar">` : '<span class="avatar-fallback">P</span>');
+  area.innerHTML = `<div class="user-menu"><button class="profile-trigger" id="profileTrigger" aria-label="Open profile settings">${photo}<span>${escapeHTML(display)}</span></button><button id="signOutBtn" class="signout-btn">Sign out</button></div>`;
+  document.getElementById('profileTrigger').addEventListener('click', () => { window.location.href = 'profile.html'; });
+  document.getElementById('signOutBtn').addEventListener('click', async () => { try { await signOutUser(); showToast('Successfully signed out!'); } catch (error) { console.error(error); showToast('Could not sign out.'); } });
+}
 
+// Sidebar profile shortcut: signed-in players go to profile settings;
+// signed-out visitors go to the dedicated sign-in / login page.
+const sidebarProfileButton = document.getElementById('sidebarProfileButton');
+const sidebarProfileAvatar = document.getElementById('sidebarProfileAvatar');
+
+sidebarProfileButton?.addEventListener('click', () => {
+  window.location.href = auth.currentUser ? 'profile.html' : 'signin.html';
+});
+
+async function renderSidebarProfile(user) {
+  if (!sidebarProfileButton || !sidebarProfileAvatar) return;
   if (!user) {
-    area.innerHTML = `
-      <button class="login-btn" id="loginBtn">
-        <span class="google-icon">G</span> Sign in
-      </button>
-    `;
-
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      try {
-        await signInWithGoogle();
-      } catch (error) {
-        console.error(error);
-
-        if (error.code === 'auth/unauthorized-domain') {
-          showToast('Add your StackBlitz domain to Firebase.');
-        } else {
-          showToast(error.message || 'Login failed.');
-        }
-      }
-    });
-
+    sidebarProfileAvatar.classList.add('hidden');
+    sidebarProfileAvatar.removeAttribute('src');
+    sidebarProfileButton.classList.remove('has-avatar');
+    sidebarProfileButton.title = 'Sign in or log in';
+    sidebarProfileButton.setAttribute('aria-label', 'Sign in or log in');
     return;
   }
 
-  const photo = user.photoURL
-    ? `<img src="${escapeHTML(user.photoURL)}" alt="Player avatar">`
-    : `<span class="avatar-fallback">P</span>`;
-
-  area.innerHTML = `
-    <div class="user-menu">
-      ${photo}
-      <span>${escapeHTML(user.displayName || 'Player')}</span>
-      <button id="signOutBtn">Sign out</button>
-    </div>
-  `;
-
-  document.getElementById('signOutBtn').addEventListener('click', async () => {
-    try {
-      await signOutUser();
-      showToast('Successfully signed out!');
-    } catch (error) {
-      console.error(error);
-      showToast('Could not sign out.');
+  try {
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    const profile = snap.exists() ? snap.data() : {};
+    const avatarName = profile.avatar;
+    const avatarUrl = avatarName ? `avatars/${encodeURIComponent(avatarName)}.svg`
+      : (user.photoURL || '');
+    if (avatarUrl) {
+      sidebarProfileAvatar.src = avatarUrl;
+      sidebarProfileAvatar.classList.remove('hidden');
+      sidebarProfileButton.classList.add('has-avatar');
+    } else {
+      sidebarProfileAvatar.classList.add('hidden');
+      sidebarProfileButton.classList.remove('has-avatar');
     }
-  });
+    sidebarProfileButton.title = 'Open profile settings';
+    sidebarProfileButton.setAttribute('aria-label', 'Open profile settings');
+  } catch (error) {
+    console.warn('Could not load sidebar profile avatar:', error);
+  }
 }
 
 // Monitor Firebase login status
-
 onAuthStateChanged(auth, (user) => {
   renderAuth(user);
+  renderSidebarProfile(user);
 });
 
 // Start website
 
 renderGames();
 
+
+// Desktop sidebar collapse; mobile retains the slide-in drawer.
+const sidebar = document.getElementById('sidebar');
+const sidebarToggle = document.getElementById('sidebarToggle');
+if (localStorage.getItem('omni-sidebar-collapsed') === 'true') document.body.classList.add('sidebar-collapsed');
+sidebarToggle?.addEventListener('click', () => { document.body.classList.toggle('sidebar-collapsed'); localStorage.setItem('omni-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed')); });

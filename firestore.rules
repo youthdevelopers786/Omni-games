@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validUsername(name) { return name is string && name.matches('^[a-z0-9_]{3,12}$'); }
+    match /usernames/{username} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validUsername(username) && request.resource.data.uid == request.auth.uid && request.resource.data.username is string && request.resource.data.username.lower() == username && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == username;
+      allow update, delete: if false;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.uid == uid && validUsername(request.resource.data.usernameLower) && request.resource.data.usernameLower == request.resource.data.username.lower() && request.resource.data.avatar.matches('^avatar-[0-9]{2}$') && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower)).data.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid && request.resource.data.uid == resource.data.uid && request.resource.data.username == resource.data.username && request.resource.data.usernameLower == resource.data.usernameLower && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatar','updatedAt']) && request.resource.data.avatar.matches('^avatar-[0-9]{2}$') && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 30;
+      allow delete: if false;
+    }
+  }
+}

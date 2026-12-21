@@ -15,27 +15,31 @@
   </head>
   <body>
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-logo">yd</div>
-        <span>OMNI <small>GAMES</small></span>
+      <div class="sidebar-top">
+        <button class="sidebar-profile-button" id="sidebarProfileButton" type="button"
+          aria-label="Open profile or sign in" title="Profile / Sign in">
+          <svg class="sidebar-profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5"></circle>
+            <path d="M4.8 20c.6-3.5 3.4-5.5 7.2-5.5s6.6 2 7.2 5.5"></path>
+          </svg>
+          <img id="sidebarProfileAvatar" class="sidebar-profile-avatar hidden" alt="Your profile avatar">
+        </button>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button>
       </div>
 
       <p class="side-heading">DISCOVER</p>
-      <button class="nav-item active" data-category="all">⌂ &nbsp; Home</button>
-      <button class="nav-item" data-category="coming">
-        ✧ &nbsp; Coming soon
-      </button>
-      <button class="nav-item" data-category="new">
-        ◷ &nbsp; New releases
-      </button>
+      <button class="nav-item active" data-category="all"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
+      <button class="nav-item" data-category="coming"><span class="nav-icon">✧</span><span class="nav-label">Coming soon</span></button>
+      <button class="nav-item" data-category="new"><span class="nav-icon">◷</span><span class="nav-label">New releases</span></button>
+      <a class="nav-item nav-link" href="multiplayer.html" title="Multiplayer">
+        <span class="nav-icon">♧</span><span class="nav-label">Multiplayer</span>
+      </a>
 
       <p class="side-heading">CATEGORIES</p>
-      <button class="nav-item" data-category="action">⚔ &nbsp; Action</button>
-      <button class="nav-item" data-category="arcade">◉ &nbsp; Arcade</button>
-      <button class="nav-item" data-category="puzzle">▦ &nbsp; Puzzle</button>
-      <button class="nav-item" data-category="strategy">
-        ♟ &nbsp; Strategy
-      </button>
+      <button class="nav-item" data-category="action"><span class="nav-icon">⚔</span><span class="nav-label">Action</span></button>
+      <button class="nav-item" data-category="arcade"><span class="nav-icon">◉</span><span class="nav-label">Arcade</span></button>
+      <button class="nav-item" data-category="puzzle"><span class="nav-icon">▦</span><span class="nav-label">Puzzle</span></button>
+      <button class="nav-item" data-category="strategy"><span class="nav-icon">♟</span><span class="nav-label">Strategy</span></button>
 
       <div class="sidebar-bottom">
         <div class="promo">
@@ -61,11 +65,7 @@
             type="search"
             placeholder="⌕  Search games..."
           />
-          <div id="authArea">
-            <button class="login-btn" id="loginBtn">
-              <span class="google-icon">G</span> Sign in
-            </button>
-          </div>
+          <div id="authArea" class="auth-actions"><a class="login-btn" href="signin.html">Sign in</a><a class="register-btn" href="signin.html?mode=login">Log in</a></div>
         </div>
       </header>
 

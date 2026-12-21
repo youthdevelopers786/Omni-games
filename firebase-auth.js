@@ -1,15 +1,6 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-// OMNI GAMES FIREBASE CONFIGURATION
+import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPhoneNumber, RecaptchaVerifier, signOut, onAuthStateChanged, updateProfile, linkWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA6GIp5HnA5AxE9aECI81W3-q96vPMbVZw",
@@ -21,33 +12,19 @@ const firebaseConfig = {
   measurementId: "G-0RC126WJDC"
 };
 
-// Initialize Firebase
-
 const app = initializeApp(firebaseConfig);
-
 export const auth = getAuth(app);
-
-// Google Authentication
-
+export const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+const githubProvider = new GithubAuthProvider();
+githubProvider.addScope("read:user");
 
-googleProvider.setCustomParameters({
-  prompt: "select_account"
-});
-
-// Sign in
-
-export async function signInWithGoogle() {
-  const result = await signInWithPopup(auth, googleProvider);
-  return result.user;
-}
-
-// Sign out
-
-export async function signOutUser() {
-  await signOut(auth);
-}
-
-// Listen for login status
-
-export { onAuthStateChanged };
+export const signInWithGoogle = async () => (await signInWithPopup(auth, googleProvider)).user;
+export const signInWithGitHub = async () => (await signInWithPopup(auth, githubProvider)).user;
+export const signInAsGuest = async () => (await signInAnonymously(auth)).user;
+export const createEmailAccount = async (email, password) => (await createUserWithEmailAndPassword(auth, email, password)).user;
+export const loginWithEmail = async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user;
+export const signOutUser = () => signOut(auth);
+export const changeAuthDisplayName = (user, displayName) => updateProfile(user, { displayName });
+export { onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithCredential, EmailAuthProvider };
