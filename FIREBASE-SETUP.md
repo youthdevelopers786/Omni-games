@@ -14,7 +14,10 @@ Open Firestore → Rules, replace the starter rules with the contents of `firest
 ## 4. Authorized domains
 Authentication → Settings → Authorized domains. Ensure `omni-games.pages.dev` is listed. Add your local development hostname (for example `localhost`) if testing locally.
 
-## 5. Important limitations in this milestone
+## 5. Player account settings
+The profile page lets players update their display name and avatar, view their username/account type/join date, and send a password-reset email for email-and-password accounts. Guest account conversion and username changes are not included yet.
+
+## 6. Important limitations in this milestone
 - Phone OTP is not included in this first sign-in page; Firebase Phone Auth needs reCAPTCHA and SMS quota configuration.
 - Apple sign-in is postponed as requested.
 - Guest accounts are anonymous Firebase accounts. Link/upgrade flow to preserve guest progress will be added in a later milestone.
@@ -22,5 +25,5 @@ Authentication → Settings → Authorized domains. Ensure `omni-games.pages.dev
 - Do not put service-account credentials or GitHub client secrets in website files.
 
 
-## Multiplayer page
+## 7. Multiplayer page
 `multiplayer.html` and `multiplayer.css` are a presentation-only landing page for the upcoming multiplayer milestone. Room creation, room codes, presence and real-time gameplay are not implemented yet. We will build and secure those flows in the next development step.

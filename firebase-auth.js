@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPhoneNumber, RecaptchaVerifier, signOut, onAuthStateChanged, updateProfile, linkWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signInAnonymously, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signInWithPhoneNumber, RecaptchaVerifier, signOut, onAuthStateChanged, updateProfile, linkWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -25,6 +25,7 @@ export const signInWithGitHub = async () => (await signInWithPopup(auth, githubP
 export const signInAsGuest = async () => (await signInAnonymously(auth)).user;
 export const createEmailAccount = async (email, password) => (await createUserWithEmailAndPassword(auth, email, password)).user;
 export const loginWithEmail = async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user;
+export const sendPasswordReset = (email) => sendPasswordResetEmail(auth, email);
 export const signOutUser = () => signOut(auth);
 export const changeAuthDisplayName = (user, displayName) => updateProfile(user, { displayName });
 export { onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, linkWithCredential, EmailAuthProvider };
