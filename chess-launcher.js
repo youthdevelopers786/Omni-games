@@ -179,6 +179,7 @@ function showModes() {
       if (mode === 'bot') {
         const levels = modal.querySelector('.omni-chess-levels');
 
+        if (!levels) return;
         levels.hidden = false;
 
         levels.innerHTML = `

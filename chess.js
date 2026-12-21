@@ -855,13 +855,15 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     gameMenu.hidden = true;
     settingsModal.hidden = true;
-    invite.hidden = true;
+    if (invite) invite.hidden = true;
   }
 });
 
 if (mode === 'online') {
-  document.getElementById('board').hidden = true;
-  document.getElementById('onlineComingSoon').hidden = false;
+  const board = document.getElementById('board');
+  const onlineComingSoon = document.getElementById('onlineComingSoon');
+  if (board) board.hidden = true;
+  if (onlineComingSoon) onlineComingSoon.hidden = false;
   document.getElementById('undoBtn').disabled = true;
   document.getElementById('flipBtn').disabled = true;
   document.getElementById('newBtn').disabled = true;
@@ -940,17 +942,17 @@ document.getElementById('newBtn').onclick = resetGame;
 
 const invite = document.getElementById('inviteModal');
 
-document.getElementById('inviteBtn').onclick = () => {
-  invite.hidden = false;
-};
+document.getElementById('inviteBtn')?.addEventListener('click', () => {
+  if (invite) invite.hidden = false;
+});
 
-document.getElementById('closeInvite').onclick = () => {
-  invite.hidden = true;
-};
+document.getElementById('closeInvite')?.addEventListener('click', () => {
+  if (invite) invite.hidden = true;
+});
 
 invite.addEventListener('click', (event) => {
   if (event.target === invite) {
-    invite.hidden = true;
+    if (invite) invite.hidden = true;
   }
 });
 
@@ -960,11 +962,10 @@ document.querySelectorAll('[data-tab]').forEach((button) => {
       tab.classList.toggle('active', tab === button);
     });
 
-    document.getElementById('friendsPanel').hidden =
-      button.dataset.tab !== 'friends';
-
-    document.getElementById('discoverPanel').hidden =
-      button.dataset.tab !== 'discover';
+    const friendsPanel = document.getElementById('friendsPanel');
+    const discoverPanel = document.getElementById('discoverPanel');
+    if (friendsPanel) friendsPanel.hidden = button.dataset.tab !== 'friends';
+    if (discoverPanel) discoverPanel.hidden = button.dataset.tab !== 'discover';
   };
 });
 

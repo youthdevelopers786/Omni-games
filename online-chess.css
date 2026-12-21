@@ -44,3 +44,35 @@ main{width:100%;flex:1;min-height:0;padding:14px clamp(12px,2.5vw,38px);display:
  .square{font-size:clamp(25px,9.4vw,52px);line-height:1}
 }
 @media(max-width:380px){.room-head button{font-size:11px;padding:8px}.players div{font-size:10px}.square{font-size:8.8vw}}
+
+/* Responsive room header and board safety fixes */
+.room-heading-copy{min-width:0;display:grid;gap:5px}
+.room-code-wrap{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:5px;padding:7px 10px;border:1px solid #59446f;border-radius:9px;background:#211a2d;color:#d7c2ff}
+.room-code-label{font-size:9px;letter-spacing:1.4px;color:#a99abf;font-weight:800}
+#roomCode{font:700 15px 'Space Grotesk',Arial;letter-spacing:3px}
+.room-head h1{overflow-wrap:anywhere}
+.game-panel,.game-sidebar,.board-wrap{min-width:0}
+.board{max-width:100%;touch-action:manipulation}
+.square{user-select:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  header{padding:0 12px;gap:8px}
+  header b{font-size:11px;white-space:nowrap}
+  header a{font-size:10px;white-space:nowrap}
+  main{width:100%;padding:8px 8px 18px}
+  .game-panel{border-radius:14px;overflow:hidden}
+  .room-head{width:100%;align-items:flex-start}
+  .room-head button{width:auto;max-width:42%;font-size:10px;padding:9px 8px;flex-shrink:0}
+  .room-heading-copy{flex:1}
+  .room-head h1{font-size:clamp(17px,5vw,21px)}
+  .room-code-wrap{gap:6px;padding:6px 8px}
+  #roomCode{font-size:13px;letter-spacing:2px}
+  #status{overflow-wrap:anywhere}
+  .board{width:min(100%,calc(100vw - 44px));max-width:540px;flex-shrink:0}
+  .game-sidebar{overflow:visible}
+}
+@media(max-width:380px){
+  header{padding:0 8px}
+  header a:last-child{display:none}
+  .room-head button{max-width:40%;font-size:9px;padding:8px 6px}
+  .players div{padding:8px 6px;font-size:9px}
+}
