@@ -4,30 +4,72 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#09090f">
-  <title>Multiplayer | OMNI GAMES</title>
+  <title>Play Online | OMNI GAMES</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="multiplayer.css">
 </head>
 <body class="multiplayer-page">
-  <main class="multiplayer-main">
-    <a class="multiplayer-back" href="index.html">← Back to OMNI GAMES</a>
-    <section class="multiplayer-panel">
-      <div class="multiplayer-mark" aria-hidden="true">♧</div>
-      <p class="eyebrow">PLAY TOGETHER</p>
-      <h1>Multiplayer <span>is coming.</span></h1>
-      <p class="multiplayer-copy">We're preparing rooms, friend invites and real-time matches. The multiplayer experience will arrive in a future OMNI GAMES update.</p>
-      <div class="multiplayer-features">
-        <div><strong>Private rooms</strong><span>Create a room and invite friends.</span></div>
-        <div><strong>Room codes</strong><span>Join a match with a shareable code.</span></div>
-        <div><strong>Live matches</strong><span>Play together with real-time updates.</span></div>
+  <div class="mp-loading" id="mpLoading" role="status" aria-live="polite">
+    <div class="mp-loader-mark">♟</div>
+    <span class="mp-spinner"></span>
+    <strong>Checking your player account</strong>
+    <small>Getting your online lobby ready…</small>
+  </div>
+
+  <main class="multiplayer-main" id="multiplayerApp" hidden>
+    <header class="mp-topbar">
+      <a class="multiplayer-back" href="index.html"><span aria-hidden="true">←</span> <span>OMNI GAMES</span></a>
+      <div class="mp-topbar-center"><span class="mp-live-dot"></span> ONLINE PLAY</div>
+      <div class="mp-account" id="mpAccount">PLAYER</div>
+    </header>
+
+    <section class="mp-content">
+      <div class="mp-intro">
+        <div class="mp-kicker"><span>♟</span> OMNI CHESS · MULTIPLAYER</div>
+        <h1>Play together.<br><span>Make your move.</span></h1>
+        <p>Create a private chess room and invite a friend, or join a match with a room code. Both players need an OMNI GAMES account.</p>
+        <div class="mp-trust"><span>✓</span> Real-time rooms <i></i><span>✓</span> Cross-device play <i></i><span>✓</span> Free on Firebase Spark</div>
       </div>
-      <span class="multiplayer-status">UNDER DEVELOPMENT</span>
-      <a class="multiplayer-home" href="index.html">Explore available games</a>
+
+      <div class="mp-lobby-grid">
+        <article class="mp-action-card mp-create-card">
+          <div class="mp-card-icon">＋</div>
+          <div class="mp-card-label">HOST A MATCH</div>
+          <h2>Create a room</h2>
+          <p>Start a private match and invite a friend with your unique room code.</p>
+          <button id="createRoom" class="mp-primary" type="button"><span>Create private room</span><span aria-hidden="true">↗</span></button>
+          <div class="mp-card-foot"><span class="mp-secure-icon">◇</span> You’ll play as White</div>
+        </article>
+
+        <article class="mp-action-card mp-join-card">
+          <div class="mp-card-icon mp-join-icon">⇥</div>
+          <div class="mp-card-label">JOIN A MATCH</div>
+          <h2>Have a room code?</h2>
+          <p>Enter the six-character invite code shared by your friend.</p>
+          <label class="mp-code-label" for="roomInput">ROOM CODE</label>
+          <div class="mp-join">
+            <input id="roomInput" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Six-character room code">
+            <button id="joinRoom" class="mp-secondary" type="button">Join room <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="mp-card-foot"><span class="mp-secure-icon">◇</span> You’ll play as Black</div>
+        </article>
+      </div>
+
+      <div class="mp-message-wrap">
+        <span class="mp-message-icon">i</span>
+        <p id="mpMessage" class="mp-message" role="status" aria-live="polite">Preparing your player profile…</p>
+      </div>
+
+      <div class="mp-bottom-row">
+        <a href="index.html" class="mp-back-link">← Back to games</a>
+        <span>OMNI GAMES <b>·</b> MADE FOR THE LOVE OF PLAY</span>
+      </div>
     </section>
-    <footer class="multiplayer-footer">OMNI GAMES · MADE FOR THE LOVE OF PLAY</footer>
   </main>
+  <script type="module" src="multiplayer.js"></script>
 </body>
 </html>

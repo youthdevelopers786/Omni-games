@@ -111,9 +111,9 @@ style.textContent = `
 document.head.append(style);
 
 function openChess(mode, level = '') {
-  const url = new URL('chess.html', window.location.href);
+  const url = new URL(mode === 'online' ? 'multiplayer.html' : 'chess.html', window.location.href);
 
-  url.searchParams.set('mode', mode);
+  if (mode !== 'online') url.searchParams.set('mode', mode);
 
   if (level) {
     url.searchParams.set('level', level);
@@ -155,7 +155,7 @@ function showModes() {
         </button>
 
         <button class="omni-chess-option" data-mode="online">
-          <b>🌐 Play Online · Coming Soon</b>
+          <b>🌐 Play Online</b>
           <small>Online matchmaking and cross-device games are under development.</small>
         </button>
       </div>

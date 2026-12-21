@@ -27,3 +27,11 @@ The profile page lets players update their display name and avatar, view their u
 
 ## 7. Multiplayer page
 `multiplayer.html` and `multiplayer.css` are a presentation-only landing page for the upcoming multiplayer milestone. Room creation, room codes, presence and real-time gameplay are not implemented yet. We will build and secure those flows in the next development step.
+
+## 8. First real-time multiplayer release (Spark plan)
+- `multiplayer.html` lets an authenticated player create a private Chess room or join one with a six-character code.
+- `online-chess.html` is the live room board. Firestore `onSnapshot` streams room updates to both browsers, and Firestore transactions prevent two moves from overwriting each other.
+- Before using this release, publish the updated `firestore.rules` file in Firebase Console → Firestore Database → Rules.
+- Multiplayer rooms are stored in `multiplayerRooms/{ROOMCODE}`. The host plays White and the joining player plays Black. Both users must have an existing `users/{uid}` profile.
+- This first Spark-compatible version validates legal moves in the browser and restricts room membership and fields with Firestore rules. It is a playable MVP, not cheat-proof: a modified browser could submit an invalid FEN or move history. Do not use it for prizes, paid tournaments, or competitive rankings until move validation is moved to a trusted backend.
+- Firestore Spark quotas apply. Avoid creating many test rooms; waiting rooms can be removed by their host from the Firebase Console for now.

@@ -14,5 +14,27 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid && request.resource.data.uid == resource.data.uid && request.resource.data.username == resource.data.username && request.resource.data.usernameLower == resource.data.usernameLower && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatar','updatedAt']) && request.resource.data.avatar.matches('^avatar-[0-9]{2}$') && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 30;
       allow delete: if false;
     }
+    // Multiplayer room access: only signed-in players may create, read, or update rooms.
+    // This first release restricts room membership and editable fields. Move legality is
+    // checked by chess.js in the browser; a trusted server would be needed for anti-cheat enforcement.
+    match /multiplayerRooms/{roomCode} {
+      allow create: if signedIn()
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.guestUid == null
+        && request.resource.data.game == 'chess'
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.code == roomCode
+        && request.resource.data.whiteUid == request.auth.uid
+        && request.resource.data.blackUid == null;
+      allow read: if signedIn() && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || resource.data.status == 'waiting');
+      allow update: if signedIn()
+        && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid))
+        && request.resource.data.hostUid == resource.data.hostUid
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.game == resource.data.game
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guestUid','guestName','blackUid','status','fen','moves','turn','winner','updatedAt'])
+        && (request.resource.data.guestUid == resource.data.guestUid || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid && request.resource.data.blackUid == request.auth.uid && request.resource.data.status == 'playing'));
+      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid && resource.data.status == 'waiting';
+    }
   }
 }
