@@ -404,8 +404,18 @@ renderGames();
 // Desktop sidebar collapse; mobile retains the slide-in drawer.
 const sidebar = document.getElementById('sidebar');
 const sidebarToggle = document.getElementById('sidebarToggle');
-if (localStorage.getItem('omni-sidebar-collapsed') === 'true') document.body.classList.add('sidebar-collapsed');
-sidebarToggle?.addEventListener('click', () => { document.body.classList.toggle('sidebar-collapsed'); localStorage.setItem('omni-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed')); });
+const sidebarMobile = window.matchMedia('(max-width: 760px)');
+// Use a fresh preference key so older icon-only defaults do not force the new sidebar closed.
+if (sidebarMobile.matches) document.body.classList.add('sidebar-collapsed');
+else if (localStorage.getItem('omni-sidebar-collapsed-v2') === 'true') document.body.classList.add('sidebar-collapsed');
+sidebarToggle?.addEventListener('click', () => {
+  document.body.classList.toggle('sidebar-collapsed');
+  localStorage.setItem('omni-sidebar-collapsed-v2', document.body.classList.contains('sidebar-collapsed'));
+});
+window.addEventListener('resize', () => {
+  if (sidebarMobile.matches) document.body.classList.add('sidebar-collapsed');
+  else if (!sidebarMobile.matches && !localStorage.getItem('omni-sidebar-collapsed-v2')) document.body.classList.remove('sidebar-collapsed');
+});
 
 
 // OMNI Social: username discovery, friend requests and private chess challenges.
