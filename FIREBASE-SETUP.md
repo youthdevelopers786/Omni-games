@@ -35,3 +35,9 @@ The profile page lets players update their display name and avatar, view their u
 - Multiplayer rooms are stored in `multiplayerRooms/{ROOMCODE}`. The host plays White and the joining player plays Black. Both users must have an existing `users/{uid}` profile.
 - This first Spark-compatible version validates legal moves in the browser and restricts room membership and fields with Firestore rules. It is a playable MVP, not cheat-proof: a modified browser could submit an invalid FEN or move history. Do not use it for prizes, paid tournaments, or competitive rankings until move validation is moved to a trusted backend.
 - Firestore Spark quotas apply. Avoid creating many test rooms; waiting rooms can be removed by their host from the Firebase Console for now.
+
+## 9. Friends and private challenges
+- The homepage sidebar has an Add friends panel. Signed-in players can search the public username directory, send and accept friend requests, and challenge accepted friends to Chess.
+- Friend requests are stored in `friendRequests/{SENDER_UID}_{RECIPIENT_UID}`. Accepted connections are stored in `friendships/{REQUEST_ID}`.
+- A friend challenge creates a room with `invitedUid`; only that invited account can see and accept it in the Add friends panel. The room code is shown only to a host while a room is waiting, and is hidden after the second player joins.
+- Publish the complete current `firestore.rules` file before testing friends or private challenges. The rules allow signed-in users to read usernames for discovery, but keep profile documents private.

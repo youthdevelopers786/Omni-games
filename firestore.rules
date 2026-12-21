@@ -25,16 +25,50 @@ service cloud.firestore {
         && request.resource.data.status == 'waiting'
         && request.resource.data.code == roomCode
         && request.resource.data.whiteUid == request.auth.uid
-        && request.resource.data.blackUid == null;
-      allow read: if signedIn() && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || resource.data.status == 'waiting');
+        && request.resource.data.blackUid == null
+        && (!('invitedUid' in request.resource.data) || request.resource.data.invitedUid == null || request.resource.data.invitedUid is string);
+      allow read: if signedIn() && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || (resource.data.status == 'waiting' && (!('invitedUid' in resource.data) || resource.data.invitedUid == null || resource.data.invitedUid == request.auth.uid)));
       allow update: if signedIn()
         && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid))
         && request.resource.data.hostUid == resource.data.hostUid
         && request.resource.data.code == resource.data.code
         && request.resource.data.game == resource.data.game
+        && request.resource.data.get('invitedUid', null) == resource.data.get('invitedUid', null)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guestUid','guestName','blackUid','status','fen','moves','turn','winner','updatedAt'])
-        && (request.resource.data.guestUid == resource.data.guestUid || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid && request.resource.data.blackUid == request.auth.uid && request.resource.data.status == 'playing'));
+        && (request.resource.data.guestUid == resource.data.guestUid || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid && request.resource.data.blackUid == request.auth.uid && request.resource.data.status == 'playing' && (resource.data.get('invitedUid', null) == null || resource.data.invitedUid == request.auth.uid)));
       allow delete: if signedIn() && resource.data.hostUid == request.auth.uid && resource.data.status == 'waiting';
+    }
+
+    // Friend requests are visible only to their sender and recipient.
+    match /friendRequests/{requestId} {
+      allow read: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && requestId == request.auth.uid + '_' + request.resource.data.toUid;
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.toUid == resource.data.toUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['accepted','rejected'];
+      allow delete: if signedIn() && resource.data.fromUid == request.auth.uid && resource.data.status == 'pending';
+    }
+
+    // One shared friendship record is readable by both connected players.
+    match /friendships/{friendshipId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() == 2
+        && getAfter(/databases/$(database)/documents/friendRequests/$(friendshipId)).data.status == 'accepted'
+        && getAfter(/databases/$(database)/documents/friendRequests/$(friendshipId)).data.fromUid in request.resource.data.memberUids
+        && getAfter(/databases/$(database)/documents/friendRequests/$(friendshipId)).data.toUid in request.resource.data.memberUids;
+      allow update, delete: if false;
     }
   }
 }

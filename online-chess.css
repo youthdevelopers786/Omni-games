@@ -15,3 +15,32 @@ main{width:100%;flex:1;min-height:0;padding:14px clamp(12px,2.5vw,38px);display:
 .moves{align-self:stretch;max-height:40%;overflow:auto;color:#aaa0ba;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;padding-left:20px;margin:0 0 4px}
 @media(max-width:760px){body{overflow:auto;min-height:100svh;height:auto}header{height:56px;flex-basis:56px}main{padding:10px;display:block}.game-panel{height:auto;max-height:none;min-height:calc(100svh - 76px);display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:8px}.room-head h1{font-size:20px}.game-sidebar{width:100%;display:flex;flex-direction:column;order:4;gap:8px}.players{width:100%;display:flex;order:0}.players div{flex:1;min-width:0;font-size:10px;padding:9px}.board{order:3;width:min(100%,calc(100vw - 44px),calc(100svh - 300px));margin:4px auto}.game-bottom{order:1;display:flex;flex-direction:row;align-items:center;margin:0}.moves{order:2;max-height:100px;width:100%;margin:0}.game-bottom p{font-size:12px}.square{font-size:clamp(24px,9vw,48px)}}
 @media(max-height:620px) and (min-width:761px){.game-panel{padding:10px;row-gap:3px}.room-head h1{font-size:19px}.board{width:min(100%,calc(100vh - 145px),calc(100vw - 390px))}.room-head button{padding:7px 9px}.players div{padding:7px}.game-bottom{margin-top:70px}}
+
+
+/* Layout isolation: reserve a real status row and keep board/sidebar in separate tracks. */
+.game-panel{grid-template-rows:auto minmax(30px,auto) minmax(0,1fr);row-gap:12px;align-items:stretch}
+#status{grid-row:2;align-self:center;padding:5px 0 8px;line-height:1.5;overflow-wrap:anywhere}
+.board{grid-row:3;grid-column:1;min-width:0;max-width:100%;width:min(100%,calc(100svh - 205px),calc(100vw - 430px));}
+.game-sidebar{grid-row:3;grid-column:2;min-width:0;overflow:auto}
+.room-code{display:inline-flex;margin-top:7px;padding:7px 12px;border:1px solid #59446f;border-radius:9px;background:#211a2d;color:#d7c2ff;font:700 18px 'Space Grotesk',Arial;letter-spacing:3px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden}
+ body{overflow-y:auto}
+ main{padding:10px 9px 18px;display:block;min-width:0}
+ .game-panel{width:100%;min-height:calc(100svh - 76px);height:auto;max-height:none;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:13px 11px}
+ .room-head{align-items:flex-start;flex-wrap:wrap}
+ .room-head h1{font-size:19px;line-height:1.25}
+ .room-head button{max-width:48%;white-space:normal}
+ #status{order:2;min-height:30px;padding:6px 0;margin:0;line-height:1.45}
+ .board{order:3;display:grid;width:min(100%,calc(100vw - 50px));max-width:560px;aspect-ratio:1;margin:2px auto 4px;border-width:4px;flex:0 0 auto}
+ .game-sidebar{order:4;width:100%;min-height:0;overflow:visible;display:flex;gap:10px}
+ .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .players div{min-width:0;overflow-wrap:anywhere;font-size:11px;padding:10px}
+ .game-bottom{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:0}
+ .game-bottom p{font-size:12px;margin:0}
+ .game-bottom button{flex:0 0 auto}
+ .moves{max-height:100px;overflow:auto;margin:0;padding:8px 8px 8px 24px;border:1px solid #ffffff10;border-radius:9px}
+ .square{font-size:clamp(25px,9.4vw,52px);line-height:1}
+}
+@media(max-width:380px){.room-head button{font-size:11px;padding:8px}.players div{font-size:10px}.square{font-size:8.8vw}}

@@ -4,7 +4,7 @@ import {
   db,
   onAuthStateChanged,
 } from './firebase-auth.js';
-import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { doc, getDoc, getDocs, collection, query, where, onSnapshot, setDoc, updateDoc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 // DEMO GAME LIBRARY
 // Add your real game URLs when your games are ready.
@@ -406,3 +406,67 @@ const sidebar = document.getElementById('sidebar');
 const sidebarToggle = document.getElementById('sidebarToggle');
 if (localStorage.getItem('omni-sidebar-collapsed') === 'true') document.body.classList.add('sidebar-collapsed');
 sidebarToggle?.addEventListener('click', () => { document.body.classList.toggle('sidebar-collapsed'); localStorage.setItem('omni-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed')); });
+
+
+// OMNI Social: username discovery, friend requests and private chess challenges.
+const friendsOverlay = document.getElementById('friendsOverlay');
+let socialUser = null, socialProfile = null, socialUnsubs = [], socialUsers = [], socialFriends = [];
+const social = (id) => document.getElementById(id);
+const socialMessage = (text) => { social('friendsMessage').textContent = text || ''; };
+function openFriendsPanel() {
+  if (!auth.currentUser) { location.href = 'signin.html?mode=login&next=index.html'; return; }
+  friendsOverlay.classList.remove('hidden'); friendsOverlay.setAttribute('aria-hidden','false');
+  social('playerSearch').focus(); loadSocial();
+}
+function closeFriendsPanel() { friendsOverlay.classList.add('hidden'); friendsOverlay.setAttribute('aria-hidden','true'); }
+social('openFriends')?.addEventListener('click', openFriendsPanel);
+social('closeFriends')?.addEventListener('click', closeFriendsPanel);
+friendsOverlay?.addEventListener('click', e => { if(e.target===friendsOverlay) closeFriendsPanel(); });
+function socialRow(title, subtitle, actions=[]) {
+  const row=document.createElement('div'); row.className='friend-row';
+  const info=document.createElement('div'); info.className='friend-info';
+  const name=document.createElement('strong'); name.textContent=title;
+  const sub=document.createElement('small'); sub.textContent=subtitle;
+  info.append(name,sub); row.append(info);
+  const controls=document.createElement('div'); controls.className='friend-actions';
+  actions.forEach(({label,run,kind=''})=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=kind;b.addEventListener('click',run);controls.append(b);});
+  row.append(controls); return row;
+}
+async function loadSocial() {
+  const user=auth.currentUser; if(!user) return;
+  socialUser=user; socialMessage('Loading your player network…');
+  socialUnsubs.forEach(fn=>fn()); socialUnsubs=[];
+  try {
+    const me=await getDoc(doc(db,'users',user.uid)); socialProfile=me.exists()?me.data():{};
+    const names=await getDocs(collection(db,'usernames'));
+    socialUsers=names.docs.map(d=>({uid:d.data().uid,username:d.data().username||d.id})).filter(x=>x.uid&&x.uid!==user.uid);
+    social('playerResults').innerHTML='<p class="friends-empty">Search by exact or partial username.</p>';
+    const incoming=query(collection(db,'friendRequests'),where('toUid','==',user.uid),where('status','==','pending'));
+    const outgoing=query(collection(db,'friendRequests'),where('fromUid','==',user.uid),where('status','==','pending'));
+    const friendQuery=query(collection(db,'friendships'),where('memberUids','array-contains',user.uid));
+    const inviteQuery=query(collection(db,'multiplayerRooms'),where('invitedUid','==',user.uid),where('status','==','waiting'));
+    socialUnsubs.push(onSnapshot(incoming,s=>{renderRequests(s.docs.map(d=>({id:d.id,...d.data()})),true);},e=>socialMessage(e.message)));
+    socialUnsubs.push(onSnapshot(outgoing,s=>renderRequests(s.docs.map(d=>({id:d.id,...d.data()})),false),e=>socialMessage(e.message)));
+    socialUnsubs.push(onSnapshot(friendQuery,s=>{socialFriends=s.docs.map(d=>({id:d.id,...d.data()}));renderFriends();},e=>socialMessage(e.message)));
+    socialUnsubs.push(onSnapshot(inviteQuery,s=>renderInvitations(s.docs.map(d=>({id:d.id,...d.data()}))),e=>socialMessage(e.message)));
+    socialMessage('Search players by their OMNI username.');
+  } catch(e) { console.error(e); socialMessage(e.message||'Could not load the social panel.'); }
+}
+function renderSearch() {
+ const term=social('playerSearch').value.trim().toLowerCase(), box=social('playerResults'); box.innerHTML='';
+ if(!term){box.innerHTML='<p class="friends-empty">Type a username to search for players.</p>';return;}
+ const results=socialUsers.filter(x=>x.username.toLowerCase().includes(term)).slice(0,12);
+ if(!results.length){box.innerHTML='<p class="friends-empty">No players found.</p>';return;}
+ results.forEach(person=>{
+   const already=socialFriends.some(f=>(f.memberUids||[]).includes(person.uid));
+   const reqId=`${socialUser.uid}_${person.uid}`;
+   const row=socialRow('@'+person.username,already?'Already friends':'OMNI GAMES player',already?[]:[{label:'Add friend',kind:'friend-primary',run:async()=>{try{await setDoc(doc(db,'friendRequests',reqId),{fromUid:socialUser.uid,toUid:person.uid,fromUsername:socialProfile.username||'player',toUsername:person.username,status:'pending',createdAt:serverTimestamp()});socialMessage('Friend request sent to @'+person.username+'.');}catch(e){socialMessage(e.code==='permission-denied'?'Friend request blocked by Firestore rules. Publish the updated rules file.':e.message);}}}]); box.append(row);
+ });
+}
+social('playerSearch')?.addEventListener('input',renderSearch);
+function renderRequests(items,incoming){const box=social('friendRequests'); if(!incoming)return; box.innerHTML='';social('requestCount').textContent=items.length?`(${items.length})`:''; if(!items.length){box.innerHTML='<p class="friends-empty">No incoming requests.</p>';return;} items.forEach(r=>{const row=socialRow('@'+(r.fromUsername||'player'),'Wants to connect', [{label:'Accept',kind:'friend-primary',run:()=>acceptFriend(r)},{label:'Decline',run:()=>updateDoc(doc(db,'friendRequests',r.id),{status:'rejected',updatedAt:serverTimestamp()}).catch(e=>socialMessage(e.message))}]);box.append(row);});}
+async function acceptFriend(r){try{await runTransaction(db,async tx=>{const req=doc(db,'friendRequests',r.id);const snap=await tx.get(req);if(!snap.exists()||snap.data().status!=='pending'||snap.data().toUid!==socialUser.uid)throw new Error('This request is no longer available.');tx.update(req,{status:'accepted',updatedAt:serverTimestamp()});tx.set(doc(db,'friendships',r.id),{memberUids:[r.fromUid,r.toUid],usernames:[r.fromUsername||'player',r.toUsername||socialProfile.username||'player'],createdAt:serverTimestamp()});});socialMessage('Friend request accepted!');}catch(e){socialMessage(e.code==='permission-denied'?'Friendship rules need to be published in Firestore.':e.message);}}
+function renderFriends(){const box=social('friendList');box.innerHTML='';if(!socialFriends.length){box.innerHTML='<p class="friends-empty">No friends yet. Search above to add someone.</p>';return;}socialFriends.forEach(f=>{const idx=(f.memberUids||[]).indexOf(socialUser.uid),other=(f.memberUids||[])[idx===0?1:0],name=(f.usernames||[])[idx===0?1:0]||'friend';box.append(socialRow('@'+name,'Connected player',[{label:'Challenge',kind:'friend-primary',run:()=>challengeFriend(other,name)}]));});renderSearch();}
+async function challengeFriend(uid,name){try{const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=alphabet[Math.floor(Math.random()*alphabet.length)];await setDoc(doc(db,'multiplayerRooms',code),{game:'chess',code,hostUid:socialUser.uid,guestUid:null,invitedUid:uid,whiteUid:socialUser.uid,blackUid:null,hostName:socialProfile.displayName||socialProfile.username,guestName:null,status:'waiting',fen:'start',moves:[],turn:'w',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});location.href=`online-chess.html?room=${code}`;}catch(e){socialMessage(e.code==='permission-denied'?'Challenge blocked by Firestore rules. Publish the updated rules file.':e.message);}}
+function renderInvitations(items){const box=social('gameInvitations');box.innerHTML='';if(!items.length){box.innerHTML='<p class="friends-empty">No pending challenges.</p>';return;}items.forEach(r=>box.append(socialRow('Chess challenge',`From ${r.hostName||'a friend'}`,[{label:'Accept & play',kind:'friend-primary',run:async()=>{try{await runTransaction(db,async tx=>{const ref=doc(db,'multiplayerRooms',r.id),snap=await tx.get(ref);if(!snap.exists()||snap.data().status!=='waiting'||snap.data().invitedUid!==socialUser.uid)throw new Error('This invitation is no longer available.');tx.update(ref,{guestUid:socialUser.uid,blackUid:socialUser.uid,guestName:socialProfile.displayName||socialProfile.username,status:'playing',updatedAt:serverTimestamp()});});location.href=`online-chess.html?room=${r.id}`;}catch(e){socialMessage(e.message);}}}])));}
+onAuthStateChanged(auth,user=>{socialUser=user;if(!user){socialUnsubs.forEach(fn=>fn());socialUnsubs=[];}});
