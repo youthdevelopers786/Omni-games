@@ -782,6 +782,32 @@ function goToMainMenu() {
   window.location.href = new URL('index.html', window.location.href).href;
 }
 
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+function updateFullscreenButton() {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  fullscreenBtn.textContent = isFullscreen ? '⛶ Exit fullscreen' : '⛶ Fullscreen';
+  fullscreenBtn.setAttribute(
+    'aria-label',
+    isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+  );
+}
+
+fullscreenBtn.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (error) {
+    message.textContent = 'Fullscreen is not available in this browser or tab.';
+  }
+});
+
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+updateFullscreenButton();
+
 document.getElementById('menuBtn').addEventListener('click', () => {
   gameMenu.hidden = false;
 });

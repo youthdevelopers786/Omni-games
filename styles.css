@@ -309,6 +309,14 @@ button {
   color: #f5b3e9;
 }
 
+.floating-label {
+  position: absolute;
+  bottom: 18%;
+  right: 0;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #d9c8ff;
+}
 
 .section-heading {
   display: flex;
@@ -321,6 +329,11 @@ button {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 25px;
   margin: 8px 0 0;
+}
+
+.game-count {
+  color: var(--muted);
+  font-size: 10px;
 }
 
 .filters {
@@ -610,4 +623,80 @@ footer {
     font-size: 7px;
     gap: 8px;
   }
+}
+
+
+/* OMNI GAMES community links */
+footer {
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.social-links {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-left: auto;
+}
+
+.social-links a {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  color: #aaa8b9;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #14131f;
+  transition: color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.social-links a:hover {
+  color: #d7c7ff;
+  border-color: var(--purple);
+  transform: translateY(-2px);
+}
+
+.social-links svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 600px) {
+  footer {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .social-links {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+}
+
+
+/* Information and legal page links in the homepage footer */
+footer .footer-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.footer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 3px;
+}
+.footer-pages a {
+  color: #aaa8b9;
+  text-decoration: none;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.footer-pages a:hover { color: #d7c7ff; }
+@media (max-width: 600px) {
+  footer .footer-copy { align-items: center; }
+  .footer-pages { justify-content: center; }
 }
