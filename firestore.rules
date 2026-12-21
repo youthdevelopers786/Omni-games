@@ -29,7 +29,7 @@ service cloud.firestore {
         && (!('invitedUid' in request.resource.data) || request.resource.data.invitedUid == null || request.resource.data.invitedUid is string);
       allow read: if signedIn() && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || (resource.data.status == 'waiting' && (!('invitedUid' in resource.data) || resource.data.invitedUid == null || resource.data.invitedUid == request.auth.uid)));
       allow update: if signedIn()
-        && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid))
+        && (resource.data.hostUid == request.auth.uid || resource.data.guestUid == request.auth.uid || (resource.data.invitedUid == request.auth.uid && request.resource.data.status == 'declined') || (resource.data.status == 'waiting' && resource.data.guestUid == null && request.resource.data.guestUid == request.auth.uid))
         && request.resource.data.hostUid == resource.data.hostUid
         && request.resource.data.code == resource.data.code
         && request.resource.data.game == resource.data.game
@@ -49,12 +49,11 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && requestId == request.auth.uid + '_' + request.resource.data.toUid;
       allow update: if signedIn()
-        && resource.data.toUid == request.auth.uid
-        && resource.data.status == 'pending'
         && request.resource.data.fromUid == resource.data.fromUid
         && request.resource.data.toUid == resource.data.toUid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
-        && request.resource.data.status in ['accepted','rejected'];
+        && ((resource.data.toUid == request.auth.uid && resource.data.status == 'pending' && request.resource.data.status in ['accepted','rejected'])
+          || (resource.data.fromUid == request.auth.uid && resource.data.status == 'rejected' && request.resource.data.status == 'pending'));
       allow delete: if signedIn() && resource.data.fromUid == request.auth.uid && resource.data.status == 'pending';
     }
 

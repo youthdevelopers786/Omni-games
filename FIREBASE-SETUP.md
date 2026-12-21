@@ -41,3 +41,11 @@ The profile page lets players update their display name and avatar, view their u
 - Friend requests are stored in `friendRequests/{SENDER_UID}_{RECIPIENT_UID}`. Accepted connections are stored in `friendships/{REQUEST_ID}`.
 - A friend challenge creates a room with `invitedUid`; only that invited account can see and accept it in the Add friends panel. The room code is shown only to a host while a room is waiting, and is hidden after the second player joins.
 - Publish the complete current `firestore.rules` file before testing friends or private challenges. The rules allow signed-in users to read usernames for discovery, but keep profile documents private.
+
+## OMNI Social: friends and chess invitations
+
+The homepage sidebar now includes **Profile Settings** followed by **Add Friend**. The Add Friend panel supports username discovery, incoming and outgoing friend requests, accepted friends, and private chess challenges. A badge on the sidebar button counts incoming friend requests and pending chess invitations in real time while the homepage is open.
+
+Before using these features, publish the complete `firestore.rules` file from this project in Firebase Console → Firestore Database → Rules. The rules add access for `friendRequests` and `friendships`, and restrict private chess-room invitations to the invited account. Do not publish only part of the rules file; retain the existing `users` and `usernames` protections.
+
+To test, sign in with two different registered OMNI accounts in separate browsers or devices. Search the second account by username, send a friend request, accept it on the second account, then use **Challenge** from either account's friends list. The receiving account will see a sidebar notification and can accept or decline the chess invitation from **Add Friend** → **Game invitations**.
