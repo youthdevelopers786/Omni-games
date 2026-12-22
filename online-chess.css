@@ -76,3 +76,73 @@ main{width:100%;flex:1;min-height:0;padding:14px clamp(12px,2.5vw,38px);display:
   .room-head button{max-width:40%;font-size:9px;padding:8px 6px}
   .players div{padding:8px 6px;font-size:9px}
 }
+
+.match-players{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
+.match-player-card{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff08;color:#f8f4ff;text-align:left}
+button.match-player-card{cursor:pointer}
+.match-player-avatar,.opponent-detail-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:linear-gradient(135deg,#62448c,#2a2039);display:grid;place-items:center;font-weight:800;font-size:17px;overflow:hidden}
+.match-player-avatar img,.opponent-detail-avatar img{width:100%;height:100%;object-fit:cover}
+.match-player-card div{display:grid;gap:3px;min-width:0}
+.match-player-card small{font-size:9px;letter-spacing:1px;color:#bda8df}
+.match-player-card strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-chevron{margin-left:auto;color:#c4a6ff}
+.chat-open-button{border:1px solid #7554a1;background:#38264e;color:#fff;border-radius:10px;padding:11px;font-weight:700;cursor:pointer}
+.chat-unread{background:#5dcf8c;color:#102418;border-radius:20px;padding:2px 6px;margin-left:4px}
+.game-chat-panel{position:fixed;z-index:100;right:22px;bottom:22px;width:min(360px,calc(100vw - 24px));height:min(470px,70svh);display:flex;flex-direction:column;background:#171321;border:1px solid #73539a;border-radius:16px;box-shadow:0 18px 65px #000a;overflow:hidden}
+.game-chat-panel.hidden{display:none}
+.game-chat-panel header{min-height:48px;flex:0 0 48px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;background:#21192d;border-bottom:1px solid #ffffff15}
+.game-chat-panel header button,.opponent-detail-card>button{border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer}
+.chat-history{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.chat-history p{color:#a99dbb;font-size:12px}
+.chat-bubble{max-width:85%;align-self:flex-start;padding:8px 10px;border-radius:12px 12px 12px 3px;background:#2b2337;overflow-wrap:anywhere;font-size:13px}
+.chat-bubble.mine{align-self:flex-end;background:#513b70;border-radius:12px 12px 3px 12px}
+.chat-bubble small{display:block;color:#c6b5dd;font-size:9px;margin-top:4px}
+.emoji-bar{display:flex;gap:4px;overflow-x:auto;padding:7px 9px;border-top:1px solid #ffffff12}
+.emoji-bar button{border:0;background:#ffffff0d;border-radius:7px;padding:5px;font-size:17px;cursor:pointer}
+.chat-compose{display:flex;gap:7px;padding:8px}
+.chat-compose input{min-width:0;flex:1;border:1px solid #514164;background:#0e0c14;color:#fff;border-radius:9px;padding:10px}
+.chat-compose button,.opponent-detail-actions button{border:0;background:#7852a6;color:#fff;border-radius:9px;padding:0 13px;font-weight:700}
+.chat-session-note{font-size:9px;color:#a99dbb;padding:0 10px 10px}
+.opponent-detail-overlay{position:fixed;inset:0;z-index:120;background:#05040acc;display:grid;place-items:center;padding:16px}
+.opponent-detail-overlay.hidden{display:none}
+.opponent-detail-card{width:min(390px,100%);position:relative;background:#171321;border:1px solid #674a88;border-radius:18px;padding:24px;text-align:center;box-shadow:0 20px 70px #000a}
+.opponent-detail-card>button{position:absolute;right:12px;top:8px}
+.opponent-detail-avatar{width:76px;height:76px;margin:5px auto 12px;border-radius:22px;font-size:26px}
+.opponent-detail-card h2{margin:0;font-size:21px}
+.opponent-detail-card p{color:#b9a9cf;font-size:12px;overflow-wrap:anywhere}
+.opponent-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:17px 0}
+.opponent-stats div{padding:10px 4px;background:#ffffff0b;border-radius:10px;display:grid;gap:4px}
+.opponent-stats b{font-size:18px}.opponent-stats small{font-size:10px;color:#ad9bbf}
+.opponent-detail-actions{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.opponent-detail-actions button{padding:10px 12px}
+.block-chat-option{display:flex;justify-content:center;gap:8px;align-items:center;font-size:11px;color:#c9b9df;margin-top:12px}
+@media(max-width:900px){
+ .match-players{grid-template-columns:1fr 1fr;gap:6px}
+ .match-player-card{padding:7px;gap:7px}
+ .match-player-avatar{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+ .match-player-card small{font-size:8px}
+ .match-player-card strong{font-size:10px}
+ .game-chat-panel{right:8px;bottom:8px;width:min(360px,calc(100vw - 16px));height:min(430px,72svh)}
+}
+
+.opponent-achievements{padding:10px;border:1px solid #ffffff14;border-radius:10px;line-height:1.6}
+.game-chat-panel button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:900px){.opponent-achievements{font-size:10px}}
+
+/* Four distinct desktop rows: title, player cards, status, board/game controls. */
+.game-panel{grid-template-rows:auto auto auto minmax(0,1fr)!important}
+.room-head{grid-row:1}
+.match-players{grid-row:2}
+#status{grid-row:3!important}
+.board{grid-row:4!important}
+.game-sidebar{grid-row:4!important}
+@media(max-width:900px){
+ .game-panel{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ .room-head{order:1}
+ .match-players{order:2}
+ #status{order:3}
+ .board{order:4}
+ .game-sidebar{order:5}
+}
+
+[hidden]{display:none!important}

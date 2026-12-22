@@ -1,11 +1,12 @@
 import { auth, db, onAuthStateChanged } from './firebase-auth.js';
-import { doc, getDoc, runTransaction, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { doc, getDoc, runTransaction, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const $ = (id) => document.getElementById(id);
 const message = (text) => { $('mpMessage').textContent = text; };
 let player = null;
 let authResolved = false;
 let busy = false;
+let presenceTimer = null;
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function makeCode() {
@@ -36,7 +37,8 @@ async function getPlayerProfile(user) {
     uid: user.uid,
     username: data.username,
     displayName: data.displayName || data.username || user.displayName || 'Player',
-    avatar: data.avatar || 'avatar-01'
+    avatar: data.avatar || 'avatar-01',
+    ageGroup: data.ageGroup || null
   };
 }
 
@@ -128,6 +130,14 @@ onAuthStateChanged(auth, async (user) => {
   }
   try {
     player = await getPlayerProfile(user);
+    await setDoc(doc(db, 'publicProfiles', user.uid), {
+      uid: user.uid, username: player.username, displayName: player.displayName,
+      avatar: player.avatar, ageGroup: player.ageGroup, online: true, lastSeen: serverTimestamp(), currentGame: null
+    }, { merge: true });
+    if (presenceTimer) clearInterval(presenceTimer);
+    presenceTimer = setInterval(() => updateDoc(doc(db, 'publicProfiles', user.uid), {
+      online: true, lastSeen: serverTimestamp(), currentGame: null
+    }).catch(() => {}), 60000);
     showLobby(player);
     message(`Welcome back, @${player.username}. Create a room or join a friend's match.`);
   } catch (error) {
@@ -141,3 +151,5 @@ onAuthStateChanged(auth, async (user) => {
     }, 1800);
   }
 });
+
+window.addEventListener('beforeunload', () => { if (presenceTimer) clearInterval(presenceTimer); if (auth.currentUser) updateDoc(doc(db, 'publicProfiles', auth.currentUser.uid), { online: false, lastSeen: serverTimestamp(), currentGame: null }).catch(() => {}); });

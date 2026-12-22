@@ -26,7 +26,7 @@ The profile page lets players update their display name and avatar, view their u
 
 
 ## 7. Multiplayer page
-`multiplayer.html` and `multiplayer.css` are a presentation-only landing page for the upcoming multiplayer milestone. Room creation, room codes, presence and real-time gameplay are not implemented yet. We will build and secure those flows in the next development step.
+`multiplayer.html` provides authenticated room creation and joining. `online-chess.html` runs the live chess room, with Firestore listeners and transactions syncing moves between players. See section 8 for the MVP security limitations.
 
 ## 8. First real-time multiplayer release (Spark plan)
 - `multiplayer.html` lets an authenticated player create a private Chess room or join one with a six-character code.
@@ -49,3 +49,17 @@ The homepage sidebar now includes **Profile Settings** followed by **Add Friend*
 Before using these features, publish the complete `firestore.rules` file from this project in Firebase Console → Firestore Database → Rules. The rules add access for `friendRequests` and `friendships`, and restrict private chess-room invitations to the invited account. Do not publish only part of the rules file; retain the existing `users` and `usernames` protections.
 
 To test, sign in with two different registered OMNI accounts in separate browsers or devices. Search the second account by username, send a friend request, accept it on the second account, then use **Challenge** from either account's friends list. The receiving account will see a sidebar notification and can accept or decline the chess invitation from **Add Friend** → **Game invitations**.
+
+
+## OMNI Social and Match Chat update
+
+Publish the complete `firestore.rules` file included in this project before testing the social update. The update adds:
+- `publicProfiles`: limited public player cards (username, avatar, age group, online/last-seen, and match totals). It does not expose email or exact age.
+- Friend request and friendship access for authenticated players.
+- Private `multiplayerRooms/{roomCode}/chatMessages` access restricted to the two players in that match.
+
+New accounts must enter an age of 13 or older. OMNI stores only an age band (for example `18-24`) for aggregate statistics, not the exact age. Existing accounts are not automatically asked to re-enter age.
+
+Presence is best-effort browser presence. Closing a browser or losing connectivity can delay the last-seen update; it is not a guaranteed real-time heartbeat. Match win/loss totals are currently client-updated and are not tamper-proof. Do not use them for prizes, paid competitions, or ranked rewards until server-side validation is added.
+
+Match chat is stored under the room and is deleted by a connected player after the room is marked finished. If both players close the page abruptly at the same moment, cleanup may be delayed; do not treat it as a secure private messaging archive.
